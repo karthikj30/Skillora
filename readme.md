@@ -2,6 +2,56 @@
 
 A comprehensive learning platform that connects skill development with job opportunities. Built with Django framework.
 
+<!-- ARCH-OVERVIEW:START -->
+## 🏗️ Architecture at a Glance
+
+**Live app:** [skillora-ojbz.onrender.com](https://skillora-ojbz.onrender.com) (Render free tier, may take ~30 s to wake)
+
+### Architecture diagram
+
+```mermaid
+flowchart LR
+    S["Students"] --> UI
+    T["Teachers / instructors"] --> UI
+    C["Companies"] --> UI
+    UI["Django templates<br/>SCSS · JavaScript"] --> V["Django views + forms<br/>skillora_app"]
+    V --> M["Models<br/>Course · Enrollment · Cart · Payment · Job<br/>Internship · Application · Notification"]
+    M --> DB[("PostgreSQL (prod, dj-database-url)<br/>SQLite (dev)")]
+    V --> MATCH["Internship match score<br/>skills · location · industry · type · placement"]
+    V --> ADMIN["Django admin"]
+    UI --> WN["WhiteNoise<br/>compressed static files"]
+    V --> RD["Gunicorn on Render<br/>(build.sh, render.yaml)"]
+```
+
+### Basic workflow
+
+1. Students sign up, browse **courses**, add them to the cart, pay and enroll. Course materials unlock after enrolment.
+2. Instructors manage their courses and materials; the Django admin manages everything else.
+3. Companies post **jobs and internships**. Students apply from their profile.
+4. Each internship gets a **match score** for the student, so the best-fitting ones appear first. Notifications and feedback close the loop.
+5. Static files are compressed by WhiteNoise and the app runs on Gunicorn on Render.
+
+### Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, Django, Gunicorn, python-decouple |
+| Database | PostgreSQL (`psycopg2`, `dj-database-url`), SQLite for development |
+| Frontend | Django templates, SCSS, JavaScript |
+| Media | Pillow |
+| Static files | WhiteNoise (gzip and Brotli) |
+| Hosting | Render (`render.yaml`, `build.sh`) |
+
+### Algorithms
+
+| Technique | Purpose |
+|---|---|
+| **Weighted match score (0–100)** | Skills overlap 40% (set intersection) + location 20% + industry 20% + internship type 10% + placement potential 10% |
+| **Cart and payment totals** | Course checkout |
+
+No machine-learning model is used.
+<!-- ARCH-OVERVIEW:END -->
+
 ## Features
 
 - **Course Management**: Browse and enroll in skill-based courses
