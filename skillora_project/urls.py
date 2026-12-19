@@ -15,14 +15,28 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('skillora_app.urls')),
 ]
+
+# Course and profile pictures live in media/ and are committed with the code.
+# Django only serves media/ when DEBUG is on, so on Render (DEBUG=False) every
+# course card showed a broken image. Serve just these picture folders in
+# production too; résumés, offer letters and submissions stay unserved.
+if not settings.DEBUG:
+    urlpatterns += [
+        re_path(
+            r'^media/(?P<path>(?:img/courses|courses|profiles)/[^/]+\.(?:jpe?g|png|webp|gif))$',
+            serve,
+            {'document_root': settings.MEDIA_ROOT},
+        ),
+    ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
